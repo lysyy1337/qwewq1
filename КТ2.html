@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Промо сайт</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: white;
+        }
+        nav {
+            margin-bottom: 30px;
+        }
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: blue;
+            cursor: pointer;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .box {
+            width: 100px;
+            height: 100px;
+            background: red;
+            margin: 20px auto;
+        }
+        .info {
+            margin: 20px;
+            padding: 10px;
+            border: 1px solid gray;
+        }
+        button {
+            margin: 10px;
+            padding: 5px 15px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a data-page="page1">Страница 1</a>
+    <a data-page="page2">Страница 2</a>
+    <a data-page="page3">Страница 3</a>
+</nav>
+
+<div id="page1" class="page active">
+    <h2>Страница 1</h2>
+    <div id="moveBox" class="box"></div>
+    <p>Наведи мышку на красный квадрат</p>
+    <p id="status">Мышь снаружи</p>
+</div>
+
+<div id="page2" class="page">
+    <h2>Страница 2</h2>
+    <div id="colorBlock" style="width:150px;height:150px;background:black;margin:20px auto;"></div>
+    <p>Нажми клавиши R, G, B</p>
+    <p id="keyInfo">Ничего не нажато</p>
+</div>
+
+<div id="page3" class="page">
+    <h2>Страница 3</h2>
+    <div class="info">
+        <p>Кликни на кнопку</p>
+        <button id="clickBtn">Кликни меня</button>
+        <p id="counter">Кликов: 0</p>
+    </div>
+    <div class="info">
+        <p>Нажми стрелки влево/вправо</p>
+        <div id="arrowBlock" style="width:50px;height:50px;background:green;margin:20px auto;"></div>
+        <p id="arrowInfo">Позиция: 0px</p>
+    </div>
+</div>
+
+<script>
+    // навигация
+    const pages = {
+        page1: document.getElementById('page1'),
+        page2: document.getElementById('page2'),
+        page3: document.getElementById('page3')
+    };
+    const links = document.querySelectorAll('nav a');
+    links.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const pageId = link.getAttribute('data-page');
+            for (let key in pages) {
+                pages[key].classList.remove('active');
+            }
+            pages[pageId].classList.add('active');
+        });
+    });
+
+    // страница 1: движение мыши
+    const box = document.getElementById('moveBox');
+    const statusText = document.getElementById('status');
+    if (box) {
+        box.addEventListener('mouseenter', () => {
+            statusText.textContent = 'Мышь внутри квадрата';
+            box.style.backgroundColor = 'blue';
+        });
+        box.addEventListener('mouseleave', () => {
+            statusText.textContent = 'Мышь снаружи';
+            box.style.backgroundColor = 'red';
+        });
+    }
+
+    // страница 2: клавиши R G B
+    const colorBlock = document.getElementById('colorBlock');
+    const keyInfo = document.getElementById('keyInfo');
+    document.addEventListener('keydown', (e) => {
+        const activePage = document.querySelector('.page.active').id;
+        if (activePage === 'page2') {
+            const key = e.key.toLowerCase();
+            if (key === 'r') {
+                colorBlock.style.background = 'red';
+                keyInfo.textContent = 'Нажата R (красный)';
+            } else if (key === 'g') {
+                colorBlock.style.background = 'green';
+                keyInfo.textContent = 'Нажата G (зеленый)';
+            } else if (key === 'b') {
+                colorBlock.style.background = 'blue';
+                keyInfo.textContent = 'Нажата B (синий)';
+            }
+        }
+    });
+
+    // страница 3: счетчик кликов
+    let count = 0;
+    const counterDisplay = document.getElementById('counter');
+    const clickBtn = document.getElementById('clickBtn');
+    if (clickBtn) {
+        clickBtn.addEventListener('click', () => {
+            count++;
+            counterDisplay.textContent = 'Кликов: ' + count;
+        });
+    }
+
+    // страница 3: стрелки влево/вправо
+    const arrowBlock = document.getElementById('arrowBlock');
+    const arrowInfo = document.getElementById('arrowInfo');
+    let position = 0;
+    document.addEventListener('keydown', (e) => {
+        const activePage = document.querySelector('.page.active').id;
+        if (activePage === 'page3') {
+            if (e.key === 'ArrowLeft') {
+                position = position - 20;
+                arrowBlock.style.transform = 'translateX(' + position + 'px)';
+                arrowInfo.textContent = 'Позиция: ' + position + 'px';
+            } else if (e.key === 'ArrowRight') {
+                position = position + 20;
+                arrowBlock.style.transform = 'translateX(' + position + 'px)';
+                arrowInfo.textContent = 'Позиция: ' + position + 'px';
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
